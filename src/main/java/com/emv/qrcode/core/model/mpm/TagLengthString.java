@@ -21,7 +21,6 @@ import org.apache.commons.lang3.StringUtils;
 import com.emv.qrcode.core.model.TLV;
 
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 /**
  * Represents a Tag-Length-Value (TLV) data element for Merchant Presented Mode
@@ -30,11 +29,12 @@ import lombok.Setter;
  *
  * @see TLV
  */
-@Setter
 @NoArgsConstructor
 public class TagLengthString implements TLV<String, String> {
 
   private static final long serialVersionUID = -6482977134879939277L;
+
+  private static final int MAX_VALUE_LENGTH = 99;
 
   private String tag;
 
@@ -45,9 +45,28 @@ public class TagLengthString implements TLV<String, String> {
    *
    * @param tag   the tag identifier
    * @param value the value to store
+   * @throws IllegalArgumentException if value length exceeds 99
    */
   public TagLengthString(final String tag, final String value) {
     this.tag = tag;
+    setValue(value);
+  }
+
+  public void setTag(final String tag) {
+    this.tag = tag;
+  }
+
+  /**
+   * Sets the value of this TLV element.
+   *
+   * @param value the value to set
+   * @throws IllegalArgumentException if value length exceeds 99
+   */
+  public void setValue(final String value) {
+    if (value != null && value.length() > MAX_VALUE_LENGTH) {
+      throw new IllegalArgumentException(
+        String.format("Value length must not exceed %d characters", MAX_VALUE_LENGTH));
+    }
     this.value = value;
   }
 

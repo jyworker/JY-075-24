@@ -18,6 +18,7 @@ package com.emv.qrcode.core.model.mpm;
 
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,39 @@ public class TagLengthStringTest {
     tagLengthString.setValue(StringUtils.EMPTY);
 
     assertThat(tagLengthString.toString(), equalTo(StringUtils.EMPTY));
+  }
+
+  @Test
+  public void testSuccessToStringWhenValueLengthIs99() {
+    final String value99 = StringUtils.repeat("a", 99);
+    final TagLengthString tagLengthString = new TagLengthString("02", value99);
+
+    assertThat(tagLengthString.toString(), equalTo("0299" + value99));
+  }
+
+  @Test
+  public void testFailConstructorWhenValueLengthExceeds99() {
+    final String value100 = StringUtils.repeat("a", 100);
+
+    final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+      new TagLengthString("02", value100);
+    });
+
+    assertThat(exception.getMessage(), equalTo("Value length must not exceed 99 characters"));
+  }
+
+  @Test
+  public void testFailSetterWhenValueLengthExceeds99() {
+    final String value100 = StringUtils.repeat("a", 100);
+    final TagLengthString tagLengthString = new TagLengthString();
+
+    tagLengthString.setTag("02");
+
+    final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+      tagLengthString.setValue(value100);
+    });
+
+    assertThat(exception.getMessage(), equalTo("Value length must not exceed 99 characters"));
   }
 
 }
